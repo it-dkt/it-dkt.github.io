@@ -6,7 +6,7 @@ const MESSAGE_NEWLINE_CHAR = '@';
 const MESSAGE_SPLIT_CHAR = ';'
 const MESSAGE_EVENT_CHAR = '^';
 const MESSAGE_PART_DIV = 'message-part-'
-const MESSAGE_NEXT_LINK = '▼';
+const MESSAGE_NEXT_MARK = '▼';
 const DEFAULT_EVENT_STRING = 'empty_event';
 const FORBIDDEN = 1;
 
@@ -55,7 +55,8 @@ const onClickMessageArea = function () {
 		return;
 	}
 
-	$(this).find('a.message-next').trigger('click');
+	const next = $(this).find('.message-next').data('next');
+	if (next) next();
 }
 
 const initScene = function () {
@@ -377,18 +378,15 @@ const showMessagePart = function (part_index, eventIndex = 0) {
 
 			// the end of the message part
 			if (splitMsgs.length > (part_index + 1)) {
-				// create link to next part
-				const next_link = $('<a></a>', { class: 'message-next' });
-				next_link.attr('href', 'javascript:void(0);');
-				next_link.text(MESSAGE_NEXT_LINK);
-				next_link.on('click', function (e) {
-					// don't let the message area skip the next part by this click
-					e.stopPropagation();
+				// show the mark for the next part (plain text: clicking the message area goes to the next part)
+				const next_mark = $('<span></span>', { class: 'message-next' });
+				next_mark.text(MESSAGE_NEXT_MARK);
+				next_mark.data('next', function () {
 					showMessagePart(part_index + 1, eventIndex + eventCount);
 				});
 
 				$(div_selector).append($('<br/>'));
-				$(div_selector).append(next_link);
+				$(div_selector).append(next_mark);
 			} else {
 				// if all of parts are shown, unlock command
 				isOk = true;
